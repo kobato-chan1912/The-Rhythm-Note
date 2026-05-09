@@ -385,6 +385,71 @@
             transition: background 0.25s;
         }
 
+        /* ===== OFFLINE / NEXT LIVE CARD ===== */
+        .next-live-card {
+            background: linear-gradient(135deg, rgba(255,255,255,0.7), rgba(255,255,255,0.5));
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(239, 68, 68, 0.15);
+            border-radius: 18px;
+            padding: 20px 24px;
+            text-align: right;
+            position: relative;
+            overflow: hidden;
+        }
+        .next-live-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #ef4444, #f472b6, #f97316, #f59e0b);
+            background-size: 200% 100%;
+            animation: gradientShift 3s ease infinite;
+        }
+        .next-live-label {
+            font-family: 'Oswald', sans-serif;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: #9ca3af;
+            margin-bottom: 4px;
+        }
+        .next-live-title {
+            font-family: 'Oswald', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #1f2937;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-bottom: 8px;
+        }
+        .next-live-time {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(135deg, rgba(239,68,68,0.08), rgba(244,114,182,0.08));
+            border: 1px solid rgba(239, 68, 68, 0.15);
+            border-radius: 10px;
+            padding: 8px 14px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #ef4444;
+        }
+        .next-live-time .time-icon {
+            font-size: 1.1rem;
+        }
+        .offline-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #9ca3af;
+            margin-right: 6px;
+            vertical-align: middle;
+        }
+
         /* ===== PASSWORD DIALOG ===== */
         .dialog-backdrop {
             position: fixed;
@@ -655,15 +720,8 @@
                 <!-- Bottom Right: Logo Live & Sponsor -->
                 <div class="mb-12 flex flex-col items-end gap-4">
 
-                    <!-- Action Buttons -->
-                    <div class="flex flex-col items-end gap-3 w-full">
-                        <button id="btn-watch-live" class="btn-watch-live w-full" onclick="openPasswordDialog()">
-                            🔴 Watch Live Stream
-                        </button>
-                        <button id="btn-watch-recordings" class="btn-watch-recordings w-full">
-                            📁 Watch Recordings
-                        </button>
-                    </div>
+                    <!-- Live Status Area (rendered by JS) -->
+                    <div id="live-status-area" class="w-full"></div>
 
                     <!-- Main branding card -->
                     <div
@@ -736,7 +794,18 @@
             //   1  = mỗi item chiếm 1 hàng (danh sách dọc)
             //   2  = 2 item mỗi hàng (mặc định)
             //   3+ = nhiều item hơn mỗi hàng
-            columns: 2,
+            columns: 1,
+
+            // ── Live Stream Config ──
+            // status: true  → hiện nút Watch Live Stream
+            // status: false → hiện thông báo offline + lịch phát tiếp
+            liveStream: {
+                status: false,
+                type: 'mp4',  // 'mp4' hoặc 'm3u8'
+                url: 'https://avtshare01.rz.tu-ilmenau.de/avt-vqdb-uhd-1/test_1/segments/bigbuck_bunny_8bit_15000kbps_1080p_60.0fps_h264.mp4',
+                text: 'Next Vol 2',
+                next_live_time: '25.05.2026 22:50',
+            },
         };
 
         // Mảng dữ liệu ca sĩ
@@ -751,16 +820,6 @@
             "Takase Toya",
             "Maruri to ryuga",
             "Eve",
-            "nano.RIPE",
-            "tayori",
-            "STEREO DIVE FOUNDATION",
-            "Yuuri",
-            "She's",
-            "Aimer",
-            "King Gnu",
-            "Takase Toya",
-            "Maruri to ryuga",
-            "Eve"
         ];
 
         const listContainer = document.getElementById('artist-list');
@@ -833,11 +892,47 @@
             document.getElementById('ticker-text').textContent = fullText;
         };
 
+        // ===== Render Live Status Area =====
+        const renderLiveStatus = () => {
+            const area = document.getElementById('live-status-area');
+            const ls = CONFIG.liveStream;
+
+            if (ls.status) {
+                // LIVE — show Watch Live Stream + Watch Recordings buttons
+                area.innerHTML = `
+                    <div class="flex flex-col items-end gap-3 w-full">
+                        <button id="btn-watch-live" class="btn-watch-live w-full" onclick="openPasswordDialog()">
+                            🔴 Watch Live Stream
+                        </button>
+                        <button id="btn-watch-recordings" class="btn-watch-recordings w-full">
+                            📁 Watch Recordings
+                        </button>
+                    </div>
+                `;
+            } else {
+                // OFFLINE — show next live schedule card
+                area.innerHTML = `
+                    <div class="next-live-card">
+                        <div class="next-live-label"><span class="offline-dot"></span>Currently Offline</div>
+                        <div class="next-live-title">${ls.text}</div>
+                        <div class="next-live-time">
+                            <span class="time-icon">🕐</span>
+                            ${ls.next_live_time}
+                        </div>
+                    </div>
+                    <button id="btn-watch-recordings" class="btn-watch-recordings w-full mt-3">
+                        📁 Watch Recordings
+                    </button>
+                `;
+            }
+        };
+
         // ===== Initialize =====
         renderList();
         generateNotes();
         generateSparkles();
         buildTicker();
+        renderLiveStatus();
 
         // ===== Password Dialog =====
         const passwordDialog = document.getElementById('password-dialog');
@@ -910,12 +1005,28 @@
         // ===== Video Overlay =====
         const videoOverlay = document.getElementById('video-overlay');
         const streamVideo = document.getElementById('stream-video');
-        const STREAM_URL = 'https://avtshare01.rz.tu-ilmenau.de/avt-vqdb-uhd-1/test_1/segments/bigbuck_bunny_8bit_15000kbps_1080p_60.0fps_h264.mp4';
 
         function openVideoOverlay() {
-            streamVideo.src = STREAM_URL;
+            const ls = CONFIG.liveStream;
+            streamVideo.src = ls.url;
+
+            // If m3u8, use HLS.js (load dynamically if needed)
+            if (ls.type === 'm3u8' && typeof Hls !== 'undefined') {
+                if (Hls.isSupported()) {
+                    const hls = new Hls();
+                    hls.loadSource(ls.url);
+                    hls.attachMedia(streamVideo);
+                    hls.on(Hls.Events.MANIFEST_PARSED, () => streamVideo.play().catch(() => {}));
+                } else if (streamVideo.canPlayType('application/vnd.apple.mpegurl')) {
+                    streamVideo.src = ls.url;
+                    streamVideo.play().catch(() => {});
+                }
+            } else {
+                streamVideo.src = ls.url;
+                streamVideo.play().catch(() => {});
+            }
+
             videoOverlay.classList.add('active');
-            streamVideo.play().catch(() => {});
         }
 
         function closeVideoOverlay() {
