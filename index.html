@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Rhythm Note — JPOP & Anime Livestream</title>
+    <meta name="description" content="The Rhythm Note Volume 1 — JPOP & Anime Rhythms Live Stream Overlay">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Oswald:wght@500;700&family=Inter:wght@400;600&family=Zen+Maru+Gothic:wght@500;700&display=swap"
+        rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'title': ['Oswald', 'sans-serif'],
+                        'script': ['Dancing Script', 'cursive'],
+                        'body': ['Inter', 'sans-serif'],
+                        'jp': ['Zen Maru Gothic', 'sans-serif'],
+                    },
+                    colors: {
+                        'brand-red': '#ef4444',
+                        'brand-pink': '#f472b6',
+                        'brand-orange': '#f97316',
+                        'brand-amber': '#f59e0b',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* ===== CORE LAYOUT ===== */
+        .stream-container {
+            aspect-ratio: 16 / 9;
+            max-width: 1920px;
+            /* Fit within viewport so ticker bar is always visible */
+            max-height: calc(100vh - 2rem);
+        }
+
+        /* ===== CUSTOM SCROLLBAR for artist list ===== */
+        .artist-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .artist-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .artist-scroll::-webkit-scrollbar-thumb {
+            background: linear-gradient(to bottom, #ef4444, #f472b6);
+            border-radius: 999px;
+        }
+        .artist-scroll {
+            scrollbar-width: thin;
+            scrollbar-color: #ef4444 transparent;
+        }
+
+        /* ===== ANIMATED GRADIENT BORDER ===== */
+        @property --angle {
+            syntax: "<angle>";
+            initial-value: 0deg;
+            inherits: false;
+        }
+
+        .gradient-border {
+            --angle: 0deg;
+            border: 3px solid transparent;
+            background-origin: border-box;
+            background-clip: padding-box, border-box;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.2)),
+                conic-gradient(from var(--angle), #ef4444, #f472b6, #f97316, #f59e0b, #ef4444);
+            animation: rotateBorder 4s linear infinite;
+        }
+
+        @keyframes rotateBorder {
+            to {
+                --angle: 360deg;
+            }
+        }
+
+        /* ===== ARTIST ITEM ANIMATIONS ===== */
+        .artist-item {
+            opacity: 0;
+            transform: translateX(-30px) scale(0.95);
+            animation: slideIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        @keyframes slideIn {
+            to {
+                opacity: 1;
+                transform: translateX(0) scale(1);
+            }
+        }
+
+        /* Hover glow */
+        .artist-item:hover {
+            box-shadow: 0 0 20px rgba(239, 68, 68, 0.3), 0 8px 25px rgba(0, 0, 0, 0.15);
+            transform: translateX(6px) scale(1.03);
+        }
+
+
+
+        /* ===== FLOATING MUSIC NOTES ===== */
+        .music-note {
+            position: absolute;
+            font-size: 1.5rem;
+            opacity: 0;
+            animation: floatNote 6s ease-in-out infinite;
+            pointer-events: none;
+            filter: drop-shadow(0 0 6px rgba(239, 68, 68, 0.4));
+        }
+
+        @keyframes floatNote {
+            0% {
+                opacity: 0;
+                transform: translateY(0) rotate(0deg) scale(0.5);
+            }
+
+            15% {
+                opacity: 0.8;
+            }
+
+            85% {
+                opacity: 0.8;
+            }
+
+            100% {
+                opacity: 0;
+                transform: translateY(-120px) rotate(25deg) scale(1.2);
+            }
+        }
+
+        /* ===== VINYL RECORD SPINNER ===== */
+        .vinyl-record {
+            animation: spin 4s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* ===== EQUALIZER BARS ===== */
+        .eq-bar {
+            animation: eqBounce 0.8s ease-in-out infinite alternate;
+        }
+
+        @keyframes eqBounce {
+            0% {
+                height: 20%;
+            }
+
+            100% {
+                height: 100%;
+            }
+        }
+
+        /* ===== TITLE GLOW ===== */
+        .title-glow {
+            text-shadow:
+                0 0 10px rgba(239, 68, 68, 0.3),
+                0 0 30px rgba(239, 68, 68, 0.15),
+                0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        /* ===== SPARKLE PARTICLES ===== */
+        .sparkle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #fff 0%, rgba(244, 114, 182, 0.8) 50%, transparent 100%);
+            pointer-events: none;
+            animation: sparkleFloat 4s ease-in-out infinite;
+        }
+
+        @keyframes sparkleFloat {
+
+            0%,
+            100% {
+                opacity: 0;
+                transform: translateY(0) scale(0);
+            }
+
+            50% {
+                opacity: 1;
+                transform: translateY(-40px) scale(1);
+            }
+        }
+
+        /* ===== BOTTOM TICKER ===== */
+        .ticker-wrap {
+            overflow: hidden;
+        }
+
+        .ticker-content {
+            display: flex;
+            white-space: nowrap;
+            animation: tickerScroll 25s linear infinite;
+        }
+
+        @keyframes tickerScroll {
+            0% {
+                transform: translateX(0);
+            }
+
+            100% {
+                transform: translateX(-50%);
+            }
+        }
+
+        /* ===== DECORATIVE CORNER ACCENTS ===== */
+        .corner-accent {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            pointer-events: none;
+        }
+
+        .corner-accent::before,
+        .corner-accent::after {
+            content: '';
+            position: absolute;
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.6), rgba(244, 114, 182, 0.3));
+            border-radius: 2px;
+        }
+
+        .corner-tl::before {
+            width: 40px;
+            height: 3px;
+            top: 0;
+            left: 0;
+        }
+
+        .corner-tl::after {
+            width: 3px;
+            height: 40px;
+            top: 0;
+            left: 0;
+        }
+
+        .corner-tr::before {
+            width: 40px;
+            height: 3px;
+            top: 0;
+            right: 0;
+        }
+
+        .corner-tr::after {
+            width: 3px;
+            height: 40px;
+            top: 0;
+            right: 0;
+        }
+
+        .corner-bl::before {
+            width: 40px;
+            height: 3px;
+            bottom: 0;
+            left: 0;
+        }
+
+        .corner-bl::after {
+            width: 3px;
+            height: 40px;
+            bottom: 0;
+            left: 0;
+        }
+
+        .corner-br::before {
+            width: 40px;
+            height: 3px;
+            bottom: 0;
+            right: 0;
+        }
+
+        .corner-br::after {
+            width: 3px;
+            height: 40px;
+            bottom: 0;
+            right: 0;
+        }
+
+        /* ===== LIVE DOT PING ===== */
+        .live-dot {
+            position: relative;
+        }
+
+        .live-dot::after {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 50%;
+            background: rgba(239, 68, 68, 0.4);
+            animation: livePing 1.5s cubic-bezier(0, 0, 0.2, 1) infinite;
+        }
+
+        @keyframes livePing {
+            0% {
+                transform: scale(1);
+                opacity: 0.75;
+            }
+
+            100% {
+                transform: scale(2.5);
+                opacity: 0;
+            }
+        }
+
+        /* ===== SUBTLE VIGNETTE ===== */
+        .vignette {
+            box-shadow: inset 0 0 120px rgba(0, 0, 0, 0.3);
+        }
+
+        /* ===== SMOOTH TRANSITIONS ===== */
+        * {
+            transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+        }
+    </style>
+</head>
+
+<body class="bg-gray-950 flex items-center justify-center min-h-screen p-4 overflow-hidden">
+
+    <!-- Container chính (Mô phỏng màn hình stream 16:9) -->
+    <div class="stream-container relative w-full bg-cover bg-center shadow-2xl rounded-xl overflow-hidden"
+        style="background-image: url('anh-nen.jpeg');">
+
+        <!-- Vignette effect -->
+        <div class="absolute inset-0 vignette z-[1]"></div>
+
+        <!-- Lớp phủ (Overlay) gradient mềm mại hơn -->
+        <div class="absolute inset-0 bg-gradient-to-l from-white/60 via-white/50 via-60% to-transparent z-[2]"></div>
+
+        <!-- Subtle warm overlay toàn khung -->
+        <div class="absolute inset-0 bg-gradient-to-br from-rose-500/5 via-transparent to-amber-500/5 z-[3]"></div>
+
+        <!-- Floating Music Notes -->
+        <div id="music-notes" class="absolute inset-0 z-[4] pointer-events-none"></div>
+
+        <!-- Sparkle particles -->
+        <div id="sparkles" class="absolute inset-0 z-[4] pointer-events-none"></div>
+
+        <!-- Corner accents -->
+        <div class="corner-accent corner-tl absolute top-6 left-6 z-[5]"></div>
+        <div class="corner-accent corner-tr absolute top-6 right-6 z-[5]"></div>
+        <div class="corner-accent corner-bl absolute bottom-6 left-6 z-[5]"></div>
+        <div class="corner-accent corner-br absolute bottom-6 right-6 z-[5]"></div>
+
+        <!-- ======= CONTENT WRAPPER ======= -->
+        <!-- pb-14 to make room for the ticker bar at bottom -->
+        <div class="relative z-10 w-full h-full flex justify-between p-10 pb-14">
+
+            <!-- CỘT TRÁI: Danh sách ca sĩ -->
+            <div class="w-[48%] h-full flex flex-col justify-center gap-4">
+
+                <!-- Section Header -->
+                <div class="flex items-center gap-3 mb-1">
+                    <!-- Mini Vinyl Record -->
+                    <div
+                        class="vinyl-record w-10 h-10 rounded-full bg-gradient-to-br from-gray-900 via-gray-700 to-gray-900 flex items-center justify-center shadow-lg">
+                        <div class="w-3 h-3 rounded-full bg-brand-red shadow-inner"></div>
+                    </div>
+                    <div>
+                        <h2 class="font-title text-gray-800 text-2xl tracking-wider uppercase">Set List</h2>
+                        <div
+                            class="h-0.5 w-full bg-gradient-to-r from-brand-red via-brand-pink to-transparent rounded-full">
+                        </div>
+                    </div>
+                    <!-- Mini Equalizer -->
+                    <div class="flex items-end gap-[3px] h-6 ml-auto mr-2">
+                        <div class="eq-bar w-[4px] bg-brand-red rounded-t-full" style="animation-delay: 0s;"></div>
+                        <div class="eq-bar w-[4px] bg-brand-pink rounded-t-full" style="animation-delay: 0.2s;"></div>
+                        <div class="eq-bar w-[4px] bg-brand-orange rounded-t-full" style="animation-delay: 0.4s;"></div>
+                        <div class="eq-bar w-[4px] bg-brand-red rounded-t-full" style="animation-delay: 0.1s;"></div>
+                        <div class="eq-bar w-[4px] bg-brand-amber rounded-t-full" style="animation-delay: 0.3s;"></div>
+                    </div>
+                </div>
+
+                <!-- Artist List Card -->
+                <div class="gradient-border backdrop-blur-lg p-5 rounded-2xl shadow-xl overflow-hidden flex flex-col" style="max-height: 100%;">
+                    <!-- Grid — số cột được config bởi JS, scrollable khi tràn -->
+                    <div id="artist-list" class="grid gap-3 overflow-y-auto artist-scroll pr-1">
+                        <!-- Render bằng JavaScript ở dưới -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- CỘT PHẢI: Title & Branding -->
+            <div class="w-[48%] h-full flex flex-col justify-between items-end text-right">
+
+                <!-- Top Right: Tên chương trình -->
+                <div class="mt-2 pr-2">
+                    <h1 class="font-title title-glow text-brand-red mb-2 text-7xl tracking-wide uppercase leading-none">
+                        The Rhythm Note
+                    </h1>
+                    <h2 class="font-script text-brand-red/80 text-5xl mt-1 drop-shadow-sm">
+                        Volume 1
+                    </h2>
+                    <!-- Japanese subtitle -->
+                    <p class="font-jp text-gray-600/70 text-lg mt-2 tracking-widest">
+                        ザ・リズムノート
+                    </p>
+                </div>
+
+                <!-- Bottom Right: Logo Live & Sponsor -->
+                <div class="mb-12 flex flex-col items-end gap-4">
+
+                    <!-- Main branding card -->
+                    <div
+                        class="bg-white/60 backdrop-blur-md p-5 rounded-2xl border border-white/40 shadow-lg flex flex-col items-end gap-3">
+
+                        <!-- JPOP & ANIME RHYTHMS + LIVE -->
+                        <div class="flex items-center gap-3">
+                            <span class=" text-2xl font-bold  text-gray-900">
+                                JPOP & ANIME RHYTHMS
+                            </span>
+                            <div class="flex items-center gap-2  px-3 py-1 ">
+                                <img src="live.png" alt="LIVE" class="h-7 object-contain"
+                                    onerror="this.outerHTML='<div class=\'text-brand-red font-title text-2xl font-bold flex items-center gap-1.5\'>LIVE <span class=\'w-3 h-3 bg-brand-red rounded-full animate-pulse\'></span></div>'">
+                            </div>
+                        </div>
+
+                        <!-- Divider -->
+                        <div class="w-full h-px bg-gradient-to-l from-brand-red/40 via-brand-pink/30 to-transparent">
+                        </div>
+
+                        <!-- Powered by AWS -->
+                        <div class="w-full flex items-center justify-center opacity-70">
+                            <img src="aws.png" alt="AWS" class="h-7 object-contain"
+                                onerror="this.outerHTML='<span class=\'font-bold text-gray-800 text-sm\'>powered by aws</span>'">
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ===== BOTTOM TICKER BAR ===== -->
+        <div
+            class="absolute bottom-0 left-0 right-0 z-20 bg-gradient-to-r from-brand-red via-rose-500 to-brand-pink h-9 flex items-center shadow-[0_-4px_20px_rgba(239,68,68,0.3)]">
+            <div class="ticker-wrap w-full">
+                <div class="ticker-content">
+                    <span id="ticker-text" class="font-body text-white text-sm font-semibold tracking-wide"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======= SCRIPT RENDER DANH SÁCH ======= -->
+    <script>
+        // ╔══════════════════════════════════════════════════════╗
+        // ║                    ⚙️ CONFIG                        ║
+        // ║  Chỉnh sửa các giá trị bên dưới để tuỳ biến        ║
+        // ╚══════════════════════════════════════════════════════╝
+        const CONFIG = {
+            // Số cột hiển thị trong set list:
+            //   1  = mỗi item chiếm 1 hàng (danh sách dọc)
+            //   2  = 2 item mỗi hàng (mặc định)
+            //   3+ = nhiều item hơn mỗi hàng
+            columns: 2,
+        };
+
+        // Mảng dữ liệu ca sĩ
+        const artists = [
+            "nano.RIPE",
+            "tayori",
+            "STEREO DIVE FOUNDATION",
+            "Yuuri",
+            "She's",
+            "Aimer",
+            "King Gnu",
+            "Takase Toya",
+            "Maruri to ryuga",
+            "Eve",
+            "nano.RIPE",
+            "tayori",
+            "STEREO DIVE FOUNDATION",
+            "Yuuri",
+            "She's",
+            "Aimer",
+            "King Gnu",
+            "Takase Toya",
+            "Maruri to ryuga",
+            "Eve"
+        ];
+
+        const listContainer = document.getElementById('artist-list');
+
+        // ===== Apply grid columns from config =====
+        const applyGridConfig = () => {
+            // Tailwind's grid-cols classes are generated at build time,
+            // so we use inline style for dynamic column count
+            listContainer.style.gridTemplateColumns = `repeat(${CONFIG.columns}, minmax(0, 1fr))`;
+        };
+
+        // ===== Render artist list (display only, no interaction) =====
+        const renderList = () => {
+            applyGridConfig();
+            let htmlContent = '';
+            artists.forEach((artist, index) => {
+                const delay = index * 0.08;
+                htmlContent += `
+                    <div class="artist-item flex items-center bg-white/80 rounded-xl overflow-hidden shadow-sm" 
+                         style="animation-delay: ${delay}s;"
+                         id="artist-${index}">
+                        <div class="number-badge bg-gradient-to-br from-brand-red/90 to-brand-pink/80 text-white font-title text-xl font-bold w-11 h-11 flex items-center justify-center shrink-0">
+                            ${index + 1}
+                        </div>
+                        <div class="px-3 py-2 font-body text-gray-800 font-semibold text-[15px] truncate w-full">
+                            ${artist}
+                        </div>
+                    </div>
+                `;
+            });
+            listContainer.innerHTML = htmlContent;
+        };
+
+        // ===== Generate floating music notes =====
+        const generateNotes = () => {
+            const container = document.getElementById('music-notes');
+            const notes = ['♪', '♫', '♩', '♬', '🎵', '🎶'];
+            for (let i = 0; i < 12; i++) {
+                const note = document.createElement('span');
+                note.className = 'music-note';
+                note.textContent = notes[Math.floor(Math.random() * notes.length)];
+                note.style.left = `${10 + Math.random() * 80}%`;
+                note.style.top = `${20 + Math.random() * 60}%`;
+                note.style.animationDelay = `${Math.random() * 6}s`;
+                note.style.animationDuration = `${4 + Math.random() * 4}s`;
+                note.style.color = ['#ef4444', '#f472b6', '#f97316', '#f59e0b'][Math.floor(Math.random() * 4)];
+                container.appendChild(note);
+            }
+        };
+
+        // ===== Generate sparkles =====
+        const generateSparkles = () => {
+            const container = document.getElementById('sparkles');
+            for (let i = 0; i < 20; i++) {
+                const sparkle = document.createElement('div');
+                sparkle.className = 'sparkle';
+                sparkle.style.left = `${Math.random() * 100}%`;
+                sparkle.style.top = `${Math.random() * 100}%`;
+                sparkle.style.animationDelay = `${Math.random() * 4}s`;
+                sparkle.style.animationDuration = `${3 + Math.random() * 3}s`;
+                container.appendChild(sparkle);
+            }
+        };
+
+        // ===== Build ticker text =====
+        const buildTicker = () => {
+            const separator = '  ✦  ';
+            const tickerItems = artists.map((a, i) => `${i + 1}. ${a}`).join(separator);
+            const fullText = `🎤 THE RHYTHM NOTE Vol.1 — JPOP & ANIME RHYTHMS LIVE ${separator} ${tickerItems} ${separator} 🎤 THE RHYTHM NOTE Vol.1 — JPOP & ANIME RHYTHMS LIVE ${separator} ${tickerItems} ${separator} `;
+            document.getElementById('ticker-text').textContent = fullText;
+        };
+
+        // ===== Initialize =====
+        renderList();
+        generateNotes();
+        generateSparkles();
+        buildTicker();
+    </script>
+</body>
+
+</html>
