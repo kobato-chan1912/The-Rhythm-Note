@@ -14,6 +14,9 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Oswald:wght@500;700&family=Inter:wght@400;600&family=Zen+Maru+Gothic:wght@500;700&display=swap"
         rel="stylesheet">
+    <!-- OvenPlayer -->
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/ovenplayer/dist/ovenplayer.js"></script>
 
     <script>
         tailwind.config = {
@@ -48,13 +51,16 @@
         .artist-scroll::-webkit-scrollbar {
             width: 6px;
         }
+
         .artist-scroll::-webkit-scrollbar-track {
             background: transparent;
         }
+
         .artist-scroll::-webkit-scrollbar-thumb {
             background: linear-gradient(to bottom, #ef4444, #f472b6);
             border-radius: 999px;
         }
+
         .artist-scroll {
             scrollbar-width: thin;
             scrollbar-color: #ef4444 transparent;
@@ -343,6 +349,7 @@
             overflow: hidden;
             transition: transform 0.25s, box-shadow 0.25s;
         }
+
         .btn-watch-live::before {
             content: '';
             position: absolute;
@@ -354,18 +361,34 @@
             filter: blur(6px);
             opacity: 0.6;
         }
+
         .btn-watch-live:hover {
             transform: scale(1.06);
             box-shadow: 0 0 30px rgba(239, 68, 68, 0.5), 0 0 60px rgba(244, 114, 182, 0.3);
         }
+
         @keyframes gradientShift {
-            0% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
+            0% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+
+            100% {
+                background-position: 0% 50%;
+            }
         }
+
         @keyframes liveGlow {
-            from { box-shadow: 0 0 15px rgba(239, 68, 68, 0.4), 0 4px 20px rgba(0,0,0,0.15); }
-            to   { box-shadow: 0 0 30px rgba(239, 68, 68, 0.6), 0 0 50px rgba(244, 114, 182, 0.3); }
+            from {
+                box-shadow: 0 0 15px rgba(239, 68, 68, 0.4), 0 4px 20px rgba(0, 0, 0, 0.15);
+            }
+
+            to {
+                box-shadow: 0 0 30px rgba(239, 68, 68, 0.6), 0 0 50px rgba(244, 114, 182, 0.3);
+            }
         }
 
         /* ===== WATCH RECORDINGS BUTTON ===== */
@@ -387,7 +410,7 @@
 
         /* ===== OFFLINE / NEXT LIVE CARD ===== */
         .next-live-card {
-            background: linear-gradient(135deg, rgba(255,255,255,0.7), rgba(255,255,255,0.5));
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.5));
             backdrop-filter: blur(12px);
             border: 1px solid rgba(239, 68, 68, 0.15);
             border-radius: 18px;
@@ -396,6 +419,7 @@
             position: relative;
             overflow: hidden;
         }
+
         .next-live-card::before {
             content: '';
             position: absolute;
@@ -407,6 +431,7 @@
             background-size: 200% 100%;
             animation: gradientShift 3s ease infinite;
         }
+
         .next-live-label {
             font-family: 'Oswald', sans-serif;
             font-size: 0.75rem;
@@ -415,6 +440,7 @@
             color: #9ca3af;
             margin-bottom: 4px;
         }
+
         .next-live-title {
             font-family: 'Oswald', sans-serif;
             font-size: 1.3rem;
@@ -424,11 +450,12 @@
             letter-spacing: 0.04em;
             margin-bottom: 8px;
         }
+
         .next-live-time {
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            background: linear-gradient(135deg, rgba(239,68,68,0.08), rgba(244,114,182,0.08));
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.08), rgba(244, 114, 182, 0.08));
             border: 1px solid rgba(239, 68, 68, 0.15);
             border-radius: 10px;
             padding: 8px 14px;
@@ -437,9 +464,11 @@
             font-weight: 600;
             color: #ef4444;
         }
+
         .next-live-time .time-icon {
             font-size: 1.1rem;
         }
+
         .offline-dot {
             display: inline-block;
             width: 8px;
@@ -464,26 +493,30 @@
             visibility: hidden;
             transition: opacity 0.3s, visibility 0.3s;
         }
+
         .dialog-backdrop.active {
             opacity: 1;
             visibility: visible;
         }
+
         .dialog-box {
-            background: linear-gradient(135deg, rgba(255,255,255,0.95), rgba(255,255,255,0.85));
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.85));
             backdrop-filter: blur(20px);
             border: 1px solid rgba(239, 68, 68, 0.2);
             border-radius: 24px;
             padding: 40px 36px 32px;
             width: 420px;
             max-width: 90vw;
-            box-shadow: 0 25px 60px rgba(0,0,0,0.25), 0 0 40px rgba(239,68,68,0.1);
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.25), 0 0 40px rgba(239, 68, 68, 0.1);
             transform: scale(0.9) translateY(20px);
             transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
             text-align: center;
         }
+
         .dialog-backdrop.active .dialog-box {
             transform: scale(1) translateY(0);
         }
+
         .dialog-box h3 {
             font-family: 'Oswald', sans-serif;
             font-size: 1.5rem;
@@ -493,12 +526,14 @@
             letter-spacing: 0.05em;
             margin-bottom: 6px;
         }
+
         .dialog-box p {
             font-family: 'Inter', sans-serif;
             color: #6b7280;
             font-size: 0.875rem;
             margin-bottom: 24px;
         }
+
         .dialog-input {
             width: 100%;
             padding: 14px 18px;
@@ -508,21 +543,37 @@
             font-size: 1rem;
             outline: none;
             transition: border-color 0.25s, box-shadow 0.25s;
-            background: rgba(255,255,255,0.8);
+            background: rgba(255, 255, 255, 0.8);
         }
+
         .dialog-input:focus {
             border-color: #ef4444;
             box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.1);
         }
+
         .dialog-input.error {
             border-color: #ef4444;
             animation: shake 0.4s ease;
         }
+
         @keyframes shake {
-            0%, 100% { transform: translateX(0); }
-            20%, 60% { transform: translateX(-8px); }
-            40%, 80% { transform: translateX(8px); }
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            20%,
+            60% {
+                transform: translateX(-8px);
+            }
+
+            40%,
+            80% {
+                transform: translateX(8px);
+            }
         }
+
         .dialog-error-msg {
             color: #ef4444;
             font-family: 'Inter', sans-serif;
@@ -531,11 +582,13 @@
             min-height: 1.2em;
             font-weight: 600;
         }
+
         .dialog-actions {
             display: flex;
             gap: 12px;
             margin-top: 22px;
         }
+
         .dialog-btn-submit {
             flex: 1;
             background: linear-gradient(135deg, #ef4444, #ec4899);
@@ -546,16 +599,19 @@
             cursor: pointer;
             transition: transform 0.2s, box-shadow 0.2s;
         }
+
         .dialog-btn-submit:hover {
             transform: scale(1.03);
             box-shadow: 0 4px 20px rgba(239, 68, 68, 0.35);
         }
+
         .dialog-btn-submit:disabled {
             opacity: 0.5;
             cursor: not-allowed;
             transform: none;
             box-shadow: none;
         }
+
         .dialog-btn-cancel {
             flex: 0.6;
             background: #f3f4f6;
@@ -567,6 +623,7 @@
             cursor: pointer;
             transition: background 0.2s;
         }
+
         .dialog-btn-cancel:hover {
             background: #e5e7eb;
         }
@@ -584,15 +641,18 @@
             visibility: hidden;
             transition: opacity 0.5s, visibility 0.5s;
         }
+
         .video-overlay.active {
             opacity: 1;
             visibility: visible;
         }
-        .video-overlay video {
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
+
+        /* OvenPlayer fills overlay */
+        .video-overlay #oven-player {
+            width: 100% !important;
+            height: 100% !important;
         }
+
         .video-close-btn {
             position: absolute;
             top: 20px;
@@ -601,7 +661,7 @@
             background: rgba(255, 255, 255, 0.15);
             backdrop-filter: blur(10px);
             color: #fff;
-            border: 1px solid rgba(255,255,255,0.2);
+            border: 1px solid rgba(255, 255, 255, 0.2);
             width: 44px;
             height: 44px;
             border-radius: 50%;
@@ -612,6 +672,7 @@
             font-size: 1.3rem;
             transition: background 0.2s, transform 0.2s;
         }
+
         .video-close-btn:hover {
             background: rgba(255, 255, 255, 0.3);
             transform: scale(1.1);
@@ -621,15 +682,18 @@
         .spinner {
             width: 20px;
             height: 20px;
-            border: 3px solid rgba(255,255,255,0.3);
+            border: 3px solid rgba(255, 255, 255, 0.3);
             border-top-color: #fff;
             border-radius: 50%;
             animation: spinLoader 0.7s linear infinite;
             display: inline-block;
             vertical-align: middle;
         }
+
         @keyframes spinLoader {
-            to { transform: rotate(360deg); }
+            to {
+                transform: rotate(360deg);
+            }
         }
     </style>
 </head>
@@ -692,7 +756,8 @@
                 </div>
 
                 <!-- Artist List Card -->
-                <div class="gradient-border backdrop-blur-lg p-5 rounded-2xl shadow-xl overflow-hidden flex flex-col" style="max-height: 100%;">
+                <div class="gradient-border backdrop-blur-lg p-5 rounded-2xl shadow-xl overflow-hidden flex flex-col"
+                    style="max-height: 100%;">
                     <!-- Grid — số cột được config bởi JS, scrollable khi tràn -->
                     <div id="artist-list" class="grid gap-3 overflow-y-auto artist-scroll pr-1">
                         <!-- Render bằng JavaScript ở dưới -->
@@ -768,7 +833,8 @@
     <div id="password-dialog" class="dialog-backdrop">
         <div class="dialog-box">
             <div class="mb-5">🔐 Enter Password</div>
-            <input type="password" id="password-input" class="dialog-input" placeholder="Password..." autocomplete="off">
+            <input type="password" id="password-input" class="dialog-input" placeholder="Password..."
+                autocomplete="off">
             <div id="dialog-error" class="dialog-error-msg"></div>
             <div class="dialog-actions">
                 <button id="dialog-cancel" class="dialog-btn-cancel" onclick="closePasswordDialog()">Cancel</button>
@@ -780,7 +846,7 @@
     <!-- ===== VIDEO OVERLAY ===== -->
     <div id="video-overlay" class="video-overlay">
         <button class="video-close-btn" onclick="closeVideoOverlay()" title="Đóng">✕</button>
-        <video id="stream-video" controls autoplay></video>
+        <div id="oven-player"></div>
     </div>
 
     <!-- ======= SCRIPT RENDER DANH SÁCH ======= -->
@@ -800,9 +866,18 @@
             // status: true  → hiện nút Watch Live Stream
             // status: false → hiện thông báo offline + lịch phát tiếp
             liveStream: {
-                status: false,
-                type: 'mp4',  // 'mp4' hoặc 'm3u8'
-                url: 'https://avtshare01.rz.tu-ilmenau.de/avt-vqdb-uhd-1/test_1/segments/bigbuck_bunny_8bit_15000kbps_1080p_60.0fps_h264.mp4',
+                status: true,
+                // Sources cho OvenPlayer (dùng khi status = true)
+                // type: 'webrtc' | 'hls' | 'mp4'
+                sources: [
+                   
+                    {
+                        label: 'LL-HLS',
+                        type: 'hls',
+                        file: 'https://live.azvoices.com/app/stream/llhls.m3u8',
+                    },
+                ],
+                // Chỉ dùng khi status = false
                 text: 'Next Vol 2',
                 next_live_time: '25.05.2026 22:50',
             },
@@ -1002,36 +1077,49 @@
             }
         }
 
-        // ===== Video Overlay =====
+        // ===== Video Overlay (OvenPlayer) =====
         const videoOverlay = document.getElementById('video-overlay');
-        const streamVideo = document.getElementById('stream-video');
+        let ovenPlayer = null;
 
         function openVideoOverlay() {
             const ls = CONFIG.liveStream;
-            streamVideo.src = ls.url;
 
-            // If m3u8, use HLS.js (load dynamically if needed)
-            if (ls.type === 'm3u8' && typeof Hls !== 'undefined') {
-                if (Hls.isSupported()) {
-                    const hls = new Hls();
-                    hls.loadSource(ls.url);
-                    hls.attachMedia(streamVideo);
-                    hls.on(Hls.Events.MANIFEST_PARSED, () => streamVideo.play().catch(() => {}));
-                } else if (streamVideo.canPlayType('application/vnd.apple.mpegurl')) {
-                    streamVideo.src = ls.url;
-                    streamVideo.play().catch(() => {});
-                }
-            } else {
-                streamVideo.src = ls.url;
-                streamVideo.play().catch(() => {});
+            // Destroy previous instance if exists
+            if (ovenPlayer) {
+                ovenPlayer.remove();
+                ovenPlayer = null;
+            }
+
+            // Re-create the container div (OvenPlayer replaces it)
+            const container = document.getElementById('oven-player');
+            if (!container) {
+                const newDiv = document.createElement('div');
+                newDiv.id = 'oven-player';
+                videoOverlay.appendChild(newDiv);
             }
 
             videoOverlay.classList.add('active');
+
+            ovenPlayer = OvenPlayer.create('oven-player', {
+                autoStart: true,
+                autoFallback: true,
+                mute: false,
+                sources: ls.sources,
+            });
         }
 
         function closeVideoOverlay() {
-            streamVideo.pause();
-            streamVideo.src = '';
+            if (ovenPlayer) {
+                ovenPlayer.remove();
+                ovenPlayer = null;
+            }
+            // Re-create clean container for next open
+            const overlay = document.getElementById('video-overlay');
+            if (!document.getElementById('oven-player')) {
+                const newDiv = document.createElement('div');
+                newDiv.id = 'oven-player';
+                overlay.appendChild(newDiv);
+            }
             videoOverlay.classList.remove('active');
         }
 
